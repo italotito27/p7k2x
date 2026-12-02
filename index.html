@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Zero rede: o navegador fica proibido de buscar qualquer recurso externo (RNF de anonimato do piloto).
+       Só o CSS e o JS embutidos nesta página podem rodar. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Elo — versão beta (dados fictícios)</title>
+  <style>
+/* estilo.css — aparência do Elo (versão beta do TG II), seguindo as telas do Capítulo 5 (Figuras 1 a 5). */
+
+:root {
+  --fundo: #e8eeeb;
+  --papel: #ffffff;
+  --tinta: #13231f;
+  --tinta-suave: #5d6f6a;
+  --linha: #d9e1dd;
+  --verde: #0f6b5f;
+  --verde-escuro: #0f2420;
+  --verde-claro: #d7e9e3;
+  --ambar: #b06d1c;
+  --ambar-claro: #f6e9d6;
+  --ambar-linha: #e6c592;
+  --azul: #2f6690;
+  --azul-claro: #dbe7f1;
+  --roxo: #6b4f8f;
+  --roxo-claro: #e6dff0;
+  --vermelho: #a83a3a;
+  --vermelho-claro: #f6dede;
+  --serifa: Georgia, "Times New Roman", serif;
+  --sem-serifa: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --raio: 16px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fundo); color: var(--tinta);
+  font-family: var(--sem-serifa); font-size: 16px; line-height: 1.45;
+}
+h1, h2, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--verde); }
+button, input, textarea, select { font: inherit; color: inherit; }
+main:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- faixa de demonstração ---------- */
+.faixa-demo {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: center;
+  padding: 8px 16px; background: var(--ambar-claro); color: #7a4a10;
+  border-bottom: 1px solid var(--ambar-linha); font-size: 14px;
+}
+.faixa-demo nav { display: flex; gap: 16px; }
+.faixa-demo a { color: #7a4a10; font-weight: 600; }
+
+/* ---------- peças comuns ---------- */
+.marca { font-family: var(--serifa); font-weight: 700; font-size: 20px; color: var(--verde); }
+.marca span { color: var(--ambar); }
+.marca-grande { font-size: 44px; }
+.marca-clara { color: #fff; font-size: 26px; }
+.sobretitulo {
+  font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave);
+}
+.titulo-serifa { font-family: var(--serifa); font-size: 24px; margin: 2px 0 14px; }
+.subtitulo { font-size: 16px; margin: 22px 0 10px; }
+.legenda { font-size: 13px; color: var(--tinta-suave); }
+.centro { text-align: center; }
+.dica { font-size: 13px; font-weight: 400; color: var(--tinta-suave); }
+.vazio { color: var(--tinta-suave); padding: 12px 0; }
+
+.cartao {
+  background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio);
+  padding: 20px; box-shadow: 0 6px 18px rgba(15, 36, 32, .06);
+}
+.cartao > * + * { margin-top: 14px; }
+
+.avatar {
+  flex: none; display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 12px;
+  background: var(--verde); color: #fff; font-family: var(--serifa); font-weight: 700;
+}
+.avatar-ambar { background: #c98a35; }
+.avatar-escuro { background: #1d4039; }
+.avatar-grande { width: 64px; height: 64px; font-size: 22px; border-radius: 16px; }
+
+.medico-linha { display: flex; gap: 12px; align-items: center; }
+.medico-linha div { display: flex; flex-direction: column; }
+.medico-linha div span { color: var(--tinta-suave); font-size: 15px; }
+.nome-forte { font-size: 18px; }
+.quando { background: #f3f6f5; border: 1px solid var(--linha); border-radius: 10px; padding: 9px 12px; color: var(--tinta-suave); font-size: 15px; }
+.quando strong { color: var(--tinta); }
+
+.botao {
+  display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 10px 18px;
+  border-radius: 12px; border: 1px solid transparent; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
+}
+.botao-principal { background: var(--verde); color: #fff; }
+.botao-principal:hover { background: #0c574d; }
+.botao-claro { background: var(--papel); color: var(--verde); border-color: var(--linha); }
+.botao-claro:hover { border-color: var(--verde); }
+.botao-largo { width: 100%; }
+.link { background: none; border: 0; padding: 4px 0; color: var(--verde); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+.selo, .selo-posse {
+  display: inline-block; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+.selo-posse { background: var(--ambar-claro); color: var(--ambar); border: 1px solid var(--ambar-linha); border-radius: 999px; padding: 5px 12px; letter-spacing: .02em; text-transform: none; font-size: 13px; }
+.selo-consulta { background: var(--verde-claro); color: var(--verde); }
+.selo-exame { background: var(--azul-claro); color: var(--azul); }
+.selo-prescricao { background: var(--ambar-claro); color: var(--ambar); }
+.selo-internacao { background: var(--roxo-claro); color: var(--roxo); }
+.selo-neutro { background: #eceff0; color: var(--tinta-suave); margin-left: 6px; }
+
+.ok-linha { color: var(--verde); font-weight: 600; }
+.erro { background: var(--vermelho-claro); color: var(--vermelho); border-radius: 10px; padding: 10px 12px; font-weight: 600; margin-top: 14px; }
+.aviso { background: var(--ambar-claro); border: 1px dashed var(--ambar-linha); color: #7a4a10; border-radius: 12px; padding: 12px; font-size: 14px; }
+.bloqueado { background: #f3f6f5; border: 1px dashed var(--linha); border-radius: 12px; padding: 16px; color: var(--tinta-suave); }
+.roadmap { border: 1px dashed var(--linha); border-radius: 12px; padding: 14px; color: var(--tinta-suave); font-size: 14px; margin-top: 18px; }
+.roadmap strong { color: var(--tinta); }
+.texto-livre { white-space: pre-wrap; }
+
+textarea, input[type="text"], select {
+  width: 100%; border: 1px solid var(--linha); border-radius: 12px; padding: 11px 12px; background: var(--papel);
+}
+textarea { resize: vertical; }
+::placeholder { color: #8a9994; }
+
+.fichas { display: flex; flex-wrap: wrap; gap: 8px; }
+.ficha {
+  min-height: 40px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--linha);
+  background: var(--papel); cursor: pointer;
+}
+.ficha.marcada { background: var(--verde-claro); border-color: var(--verde); color: #0b4f46; font-weight: 700; }
+.ficha.filtro.ativa { background: var(--verde-escuro); border-color: var(--verde-escuro); color: #fff; }
+
+.tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tabela caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+.tabela th, .tabela td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+.tabela thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-suave); }
+
+/* ---------- entrada ---------- */
+.entrada { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; text-align: center; }
+.entrada h1 { font-family: var(--serifa); font-size: 26px; margin: 8px 0; }
+.entrada-sub { color: var(--tinta-suave); }
+.entrada-perfis { display: grid; gap: 14px; margin: 28px 0 18px; text-align: left; }
+.perfil {
+  display: flex; gap: 14px; align-items: center; padding: 18px; background: var(--papel); border: 1px solid var(--linha);
+  border-radius: var(--raio); text-decoration: none; color: var(--tinta); box-shadow: 0 6px 18px rgba(15, 36, 32, .06);
+}
+.perfil:hover { border-color: var(--verde); }
+.perfil-texto { display: flex; flex-direction: column; }
+.perfil-texto strong { font-size: 18px; }
+.perfil-texto span { color: var(--tinta-suave); font-size: 15px; }
+.entrada-nota { color: var(--tinta-suave); font-size: 14px; }
+
+/* ---------- paciente (formato de celular) ---------- */
+.celular {
+  max-width: 430px; min-height: calc(100vh - 40px); margin: 0 auto; padding: 0 18px 96px; position: relative;
+}
+.celular-topo { display: flex; justify-content: space-between; align-items: center; padding: 18px 0 16px; }
+.celular-abas {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 430px;
+  display: grid; grid-template-columns: repeat(3, 1fr); background: var(--papel); border-top: 1px solid var(--linha);
+}
+.celular-abas a { padding: 14px 6px; text-align: center; text-decoration: none; color: var(--tinta-suave); font-weight: 600; font-size: 15px; }
+.celular-abas a.ativa { color: var(--verde); box-shadow: inset 0 3px 0 var(--verde); }
+
+.progresso { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
+.progresso span { height: 5px; border-radius: 3px; background: #cdd6d2; }
+.progresso span.cheia { background: var(--verde); }
+.pergunta { display: block; font-weight: 700; }
+.cartao .pergunta + * { margin-top: 8px; }
+.acoes { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 16px; }
+.acoes-direita { display: flex; justify-content: flex-end; }
+.lista-itens li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.adicionar { display: grid; gap: 6px; background: #f3f6f5; border-radius: 12px; padding: 12px; }
+.adicionar label { font-size: 13px; font-weight: 600; color: var(--tinta-suave); }
+.adicionar.em-linha { grid-template-columns: 1fr auto; align-items: center; }
+.adicionar.em-linha.tres { grid-template-columns: 1.4fr 1fr auto; }
+.marcar { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.marcar input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--verde); }
+.consentimento { background: var(--ambar-claro); border: 1px solid var(--ambar-linha); border-radius: 12px; padding: 12px; font-size: 14px; }
+.resumo-bloco { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding-bottom: 10px; border-bottom: 1px solid var(--linha); }
+
+.filtros { margin-bottom: 10px; }
+.filtro-esp { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tinta-suave); margin-bottom: 16px; }
+.filtro-esp select { width: auto; padding: 7px 10px; }
+
+.timeline { position: relative; padding-left: 22px; }
+.timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: #cdd6d2; }
+.timeline li { position: relative; margin-bottom: 14px; }
+.timeline li::before {
+  content: ""; position: absolute; left: -22px; top: 22px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--verde); border: 2px solid var(--fundo);
+}
+.tl-exame::before, .historico-recente .tl-exame::before { background: var(--azul) !important; }
+.tl-prescricao::before, .historico-recente .tl-prescricao::before { background: #c07a24 !important; }
+.tl-internacao::before, .historico-recente .tl-internacao::before { background: var(--roxo) !important; }
+.tl-cartao {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; background: var(--papel);
+  border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(15, 36, 32, .05);
+}
+button.tl-cartao { cursor: pointer; }
+button.tl-cartao:hover { border-color: var(--verde); }
+.tl-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tl-topo time { font-size: 13px; color: var(--tinta-suave); white-space: nowrap; }
+.tl-cartao strong { font-size: 17px; }
+.tl-detalhe { color: var(--tinta-suave); font-size: 15px; }
+
+.auditoria li { display: grid; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--linha); font-size: 14px; }
+.auditoria li:last-child { border-bottom: 0; }
+.auditoria time { font-size: 12px; color: var(--tinta-suave); }
+
+/* ---------- janela de detalhe ---------- */
+.fundo-janela {
+  position: fixed; inset: 0; background: rgba(15, 36, 32, .5); display: grid; place-items: center; padding: 18px; z-index: 10;
+}
+.janela { background: var(--papel); border-radius: var(--raio); padding: 22px; width: 100%; max-width: 460px; max-height: 90vh; overflow: auto; }
+.janela > * + * { margin-top: 10px; }
+.janela h2 { font-size: 20px; }
+.janela ul { padding-left: 18px; list-style: disc; }
+
+/* ---------- médico (formato de computador) ---------- */
+.painel { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 40px); background: #f4f7f6; }
+.lateral { background: var(--verde-escuro); color: #fff; padding: 26px 20px; }
+.lateral .medico-linha { margin: 22px 0 26px; }
+.lateral .medico-linha div span { color: #a9bdb7; font-size: 14px; }
+.lateral nav { display: grid; gap: 4px; }
+.lateral nav a { color: #c5d3cf; text-decoration: none; padding: 11px 14px; border-radius: 10px; }
+.lateral nav a::before { content: "•"; margin-right: 12px; color: #7f9690; }
+.lateral nav a:hover { background: #17332d; }
+.lateral nav a.ativa { background: #1d4039; color: #fff; }
+.painel-conteudo { min-width: 0; }
+
+.cabecalho-paciente, .cabecalho-simples { background: var(--papel); border-bottom: 1px solid var(--linha); padding: 22px 28px; }
+.cabecalho-paciente { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+.cabecalho-paciente div { flex: 1; min-width: 220px; }
+.cabecalho-paciente h1, .cabecalho-simples h1 { font-size: 24px; }
+.cabecalho-paciente p, .cabecalho-simples p { color: var(--tinta-suave); }
+.miolo { padding: 24px 28px; display: grid; gap: 12px; }
+.linha-agenda {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--papel); border: 1px solid var(--linha);
+  border-radius: var(--raio); padding: 14px 18px; text-decoration: none; color: var(--tinta);
+}
+.linha-agenda:hover { border-color: var(--verde); }
+.linha-agenda time { font-weight: 700; font-size: 18px; }
+.linha-texto { display: flex; flex-direction: column; flex: 1; min-width: 180px; }
+.linha-texto span { color: var(--tinta-suave); font-size: 15px; }
+
+.atendimento { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); }
+.col-principal { padding: 24px 28px 40px; }
+.col-lateral { padding: 24px 28px 40px; border-left: 1px solid var(--linha); background: #f4f7f6; }
+.atendimento h2 { font-size: 18px; margin: 0 0 12px; }
+.col-principal > h2, .col-lateral > h2 { margin-top: 26px; }
+.col-lateral > h2:first-child { margin-top: 0; }
+.titulo-linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.titulo-linha h2 { margin: 0; }
+.titulo-linha .selo-posse { text-transform: uppercase; font-size: 11px; letter-spacing: .08em; border-radius: 7px; }
+
+.grade-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.info { background: var(--papel); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; }
+.info > * + * { margin-top: 8px; }
+.info-larga { grid-column: 1 / -1; }
+.destaque { font-size: 17px; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
+.etiqueta { padding: 4px 10px; border-radius: 8px; font-size: 15px; }
+.etiqueta-verde { background: var(--verde-claro); color: #0b4f46; }
+.etiqueta-vermelha { background: var(--vermelho-claro); color: var(--vermelho); font-weight: 600; }
+.etiqueta-neutra { background: #eceff0; }
+
+.evolucao { background: var(--papel); border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+.abas { display: grid; grid-template-columns: 1fr 1fr; background: #f3f6f5; border-bottom: 1px solid var(--linha); }
+.abas button { padding: 13px 16px; border: 0; background: none; text-align: left; font-weight: 700; color: var(--tinta-suave); cursor: pointer; border-bottom: 3px solid transparent; }
+.abas button.ativa { background: var(--papel); color: var(--verde); border-bottom-color: var(--verde); }
+.aba-corpo { padding: 14px; display: grid; gap: 10px; }
+.aba-corpo textarea { border: 0; padding: 4px; }
+.vitais { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; border-top: 1px solid var(--linha); }
+.vitais label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
+.vitais input { width: 110px; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.registro-final { background: var(--papel); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; }
+.registro-final > * + * { margin-top: 8px; }
+.registro-final ul { padding-left: 18px; list-style: disc; }
+
+.historico-recente { position: relative; padding-left: 22px; }
+.historico-recente::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: #cdd6d2; }
+.historico-recente li { position: relative; }
+.historico-recente li::before { content: ""; position: absolute; left: -22px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--verde); }
+.historico-recente button { display: grid; gap: 1px; width: 100%; text-align: left; background: none; border: 0; padding: 6px 4px 12px; cursor: pointer; border-radius: 8px; }
+.historico-recente button:hover span { text-decoration: underline; }
+.historico-recente time { font-size: 13px; color: var(--tinta-suave); }
+.anexo { display: flex; gap: 12px; align-items: center; background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.anexo small { display: block; color: var(--tinta-suave); }
+.anexo span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.anexo-tipo { flex: none; background: var(--verde-claro); color: var(--verde); font-weight: 700; font-size: 12px; padding: 7px 6px; border-radius: 8px; }
+
+/* ---------- telas estreitas ---------- */
+@media (max-width: 900px) {
+  .painel { grid-template-columns: 1fr; }
+  .lateral { padding: 16px 18px; }
+  .lateral .medico-linha { margin: 12px 0; }
+  .lateral nav { grid-template-columns: repeat(2, 1fr); }
+  .atendimento { grid-template-columns: 1fr; }
+  .col-lateral { border-left: 0; border-top: 1px solid var(--linha); }
+  .col-principal, .col-lateral, .miolo, .cabecalho-paciente, .cabecalho-simples { padding-left: 18px; padding-right: 18px; }
+}
+@media (max-width: 520px) {
+  .grade-info { grid-template-columns: 1fr; }
+  .adicionar.em-linha, .adicionar.em-linha.tres { grid-template-columns: 1fr; }
+}
+
+/* ---------- beta (TG II): aviso fixo, reiniciar e dados sugeridos ---------- */
+.faixa-demo { position: sticky; top: 0; z-index: 20; }
+.botao-reiniciar {
+  min-height: 36px; padding: 6px 14px; border-radius: 10px; border: 1px solid #7a4a10;
+  background: #7a4a10; color: #fff; font-weight: 700; cursor: pointer;
+}
+.botao-reiniciar:hover { background: #5e380b; }
+/* Aviso exibido só quando o JavaScript não roda (o app.js substitui o conteúdo de #app ao iniciar). */
+.aviso-sem-js {
+  max-width: 560px; margin: 48px auto; padding: 20px 24px; border-radius: 12px;
+  border: 1px solid var(--ambar-linha); background: var(--ambar-claro); color: #7a4a10;
+  font-size: 18px; line-height: 1.5; text-align: center;
+}
+.sugestao { background: var(--azul-claro); color: #1f4866; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+
+</style>
+</head>
+<body>
+  <!-- Faixa fixa: aviso de dados fictícios e botão de reiniciar -->
+  <div class="faixa-demo" id="faixa-demo"></div>
+
+  <!-- Toda a aplicação é desenhada dentro deste elemento pelo js/app.js. O aviso abaixo é texto estático:
+       aparece só quando o JavaScript não roda (ex.: pré-visualização do app Arquivos do iPhone) e some
+       quando o app.js desenha a primeira tela. -->
+  <main id="app" tabindex="-1">
+    <div class="aviso-sem-js" id="aviso-sem-js">
+      <p><strong>Este arquivo não abre no iPhone nem no iPad.</strong></p>
+      <p>Use um computador (Windows ou Mac) ou um celular Android.</p>
+    </div>
+  </main>
+
+  <!-- Se o navegador mostrar o <noscript>, ele substitui o aviso estático (sem mensagem duplicada). -->
+  <noscript>
+    <style>#aviso-sem-js { display: none; }</style>
+    <div class="aviso-sem-js">
+      <p><strong>Este arquivo não abre no iPhone nem no iPad.</strong></p>
+      <p>Use um computador (Windows ou Mac) ou um celular Android.</p>
+    </div>
+  </noscript>
+
+  <script>
+/*
+ * dados.js — modelo de dados e armazenamento do Elo, versão beta do TG II.
+ *
+ * Os dados ficam guardados no próprio navegador (localStorage). Não há servidor.
+ * As coleções têm o nome do recurso HL7 FHIR correspondente, conforme o
+ * mapeamento conceitual do Capítulo 5 do TG (RNF6):
+ *
+ *   Patient               paciente
+ *   Practitioner          médico / profissional
+ *   Encounter             consulta, atendimento ou internação
+ *   QuestionnaireResponse anamnese pré-consulta respondida (RF2)
+ *   Observation           sintomas, sinais e medições
+ *   Condition             diagnósticos / problemas
+ *   MedicationRequest     prescrições e medicações em uso
+ *   AllergyIntolerance    alergias
+ *   DocumentReference     exames e documentos anexados
+ *   Consent               autorização de acesso dada pelo paciente (RNF1, RNF2)
+ *   AuditEvent            trilha de auditoria dos acessos (RNF3)
+ *
+ * TODOS OS DADOS SÃO FICTÍCIOS. Nenhuma pessoa, clínica ou laboratório é real.
+ */
+(function () {
+  'use strict';
+
+  // v2: muda a cada versão do beta distribuída, para um aparelho que abriu uma versão anterior
+  // começar do caso fictício inicial (sem auditoria antiga).
+  var CHAVE = 'elo-beta-v2';
+
+  // Data local no formato AAAA-MM-DDTHH:MM (o mesmo dos demais registros fictícios).
+  function dataLocal(d) {
+    function dd(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + dd(d.getMonth() + 1) + '-' + dd(d.getDate()) + 'T' + dd(d.getHours()) + ':' + dd(d.getMinutes());
+  }
+  // A consulta a atender fica sempre para o dia seguinte ao início (ou reinício) da demonstração,
+  // para não aparecer como "agendada" numa data que já passou.
+  function dataProximaConsulta() {
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(9, 30, 0, 0);
+    return dataLocal(d);
+  }
+
+  // Estado inicial da demonstração: o caso clínico fictício do Capítulo 5.
+  function dadosIniciais() {
+    return {
+      versao: 1,
+
+      Patient: [
+        { id: 'pac-ana', nome: 'Ana Ribeiro', iniciais: 'AR', nascimento: '1992-03-08',
+          sexo: 'Feminino', identificador: 'CNS fictício 000 0000 0000 0000' }
+      ],
+
+      Practitioner: [
+        { id: 'med-marcos', nome: 'Dr. Marcos Lima', iniciais: 'ML',
+          especialidade: 'Endocrinologia', registro: 'CRM 00000' },
+        { id: 'med-helena', nome: 'Dra. Helena Costa', iniciais: 'HC',
+          especialidade: 'Clínico geral', registro: 'CRM 00001' }
+      ],
+
+      Encounter: [
+        { id: 'enc-endocrino', pacienteId: 'pac-ana', profissionalId: 'med-marcos',
+          tipo: 'consulta', especialidade: 'Endocrinologia', data: dataProximaConsulta(),
+          local: 'Clínica Modelo (fictícia)', status: 'agendada', nota: '', conduta: '' },
+        { id: 'enc-clinico', pacienteId: 'pac-ana', profissionalId: 'med-helena',
+          tipo: 'consulta', especialidade: 'Clínico geral', data: '2026-03-15T14:00',
+          local: 'Consultório Dra. Helena Costa', status: 'realizada',
+          nota: 'Paciente refere cansaço. Solicitados exames laboratoriais de rotina.',
+          conduta: 'Encaminhada para avaliação com endocrinologista.' },
+        { id: 'enc-internacao', pacienteId: 'pac-ana', profissionalId: null,
+          tipo: 'internacao', especialidade: 'Cirurgia geral', data: '2024-11-10T08:00',
+          local: 'Hospital Modelo (fictício)', status: 'realizada',
+          nota: 'Internação de 2 dias para apendicectomia, sem intercorrências.', conduta: '' }
+      ],
+
+      QuestionnaireResponse: [],
+      Observation: [],
+
+      Condition: [],
+
+      MedicationRequest: [
+        { id: 'med-metformina', pacienteId: 'pac-ana', profissionalId: 'med-helena',
+          data: '2026-06-20T10:00', medicamento: 'Metformina 850 mg', posologia: '2×/dia',
+          origem: 'prescrita', especialidade: 'Clínico geral' }
+      ],
+
+      AllergyIntolerance: [],
+
+      DocumentReference: [
+        { id: 'doc-tsh', pacienteId: 'pac-ana', tipo: 'exame', data: '2026-08-05T07:30',
+          titulo: 'TSH e T4 livre', origem: 'Laboratório Modelo (fictício)',
+          especialidade: 'Endocrinologia',
+          resultados: [
+            { item: 'TSH', valor: '6,8 mUI/L', referencia: '0,4 a 4,5 mUI/L' },
+            { item: 'T4 livre', valor: '0,9 ng/dL', referencia: '0,7 a 1,8 ng/dL' }
+          ] },
+        { id: 'doc-hemograma', pacienteId: 'pac-ana', tipo: 'exame', data: '2026-08-05T07:30',
+          titulo: 'Hemograma completo', origem: 'Laboratório Modelo (fictício)',
+          especialidade: 'Clínico geral',
+          resultados: [
+            { item: 'Hemoglobina', valor: '13,1 g/dL', referencia: '12,0 a 16,0 g/dL' },
+            { item: 'Leucócitos', valor: '6.200 /mm³', referencia: '4.000 a 11.000 /mm³' },
+            { item: 'Plaquetas', valor: '248.000 /mm³', referencia: '150.000 a 450.000 /mm³' }
+          ] },
+        { id: 'doc-anexo', pacienteId: 'pac-ana', tipo: 'anexo', data: '2026-08-05T18:00',
+          titulo: 'Exames_laboratoriais.pdf', origem: 'Enviado pela paciente',
+          especialidade: '', resultados: [] }
+      ],
+
+      Consent: [],
+      AuditEvent: [],
+
+      // Rascunho da anamnese em andamento (para o paciente poder voltar e revisar).
+      rascunhoAnamnese: null
+    };
+  }
+
+  var estado = null;
+
+  function carregar() {
+    try {
+      var bruto = window.localStorage.getItem(CHAVE);
+      if (bruto) {
+        var lido = JSON.parse(bruto);
+        if (lido && lido.versao === 1) { estado = lido; return; }
+      }
+    } catch (e) { /* navegador sem armazenamento: segue só na memória */ }
+    estado = dadosIniciais();
+  }
+
+  function salvar() {
+    try { window.localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) { /* ignora */ }
+  }
+
+  function reiniciar() {
+    estado = dadosIniciais();
+    salvar();
+  }
+
+  var contador = 0;
+  function novoId(prefixo) {
+    contador += 1;
+    return prefixo + '-' + Date.now().toString(36) + '-' + contador;
+  }
+
+  function agora() { return new Date().toISOString(); }
+
+  // ---------------------------------------------------------------- consultas simples
+  function paciente() { return estado.Patient[0]; }
+  function profissional(id) {
+    for (var i = 0; i < estado.Practitioner.length; i++) {
+      if (estado.Practitioner[i].id === id) return estado.Practitioner[i];
+    }
+    return null;
+  }
+  function consultaAtual() {
+    for (var i = 0; i < estado.Encounter.length; i++) {
+      if (estado.Encounter[i].id === 'enc-endocrino') return estado.Encounter[i];
+    }
+    return null;
+  }
+  function anamnese() {
+    var lista = estado.QuestionnaireResponse;
+    return lista.length ? lista[lista.length - 1] : null;
+  }
+
+  // ---------------------------------------------------------------- autorização (RNF2)
+  function consentimentoAtivo(profissionalId) {
+    for (var i = estado.Consent.length - 1; i >= 0; i--) {
+      var c = estado.Consent[i];
+      if (c.profissionalId === profissionalId && !c.revogadoEm) return c;
+    }
+    return null;
+  }
+  // exemplo = true: autorização pré-carregada pelo próprio Elo para a demonstração (não foi a participante).
+  function concederAcesso(profissionalId, exemplo) {
+    if (consentimentoAtivo(profissionalId)) return;
+    estado.Consent.push({ id: novoId('consent'), pacienteId: paciente().id,
+      profissionalId: profissionalId, concedidoEm: agora(), revogadoEm: null,
+      finalidade: 'Atendimento médico', baseLegal: 'Consentimento da titular (LGPD, art. 11, I)' });
+    if (exemplo) auditar('sistema', 'Elo (demonstração)', 'Pré-carregou a autorização de exemplo da paciente fictícia', profissional(profissionalId).nome);
+    else auditar('paciente', paciente().nome, 'Autorizou o acesso ao histórico', profissional(profissionalId).nome);
+    salvar();
+  }
+  function revogarAcesso(profissionalId) {
+    var c = consentimentoAtivo(profissionalId);
+    if (!c) return;
+    c.revogadoEm = agora();
+    auditar('paciente', paciente().nome, 'Revogou o acesso ao histórico', profissional(profissionalId).nome);
+    salvar();
+  }
+
+  // ---------------------------------------------------------------- auditoria (RNF3)
+  function auditar(perfil, ator, acao, alvo) {
+    estado.AuditEvent.push({ id: novoId('audit'), quando: agora(), perfil: perfil,
+      ator: ator, acao: acao, alvo: alvo || '' });
+    salvar();
+  }
+
+  // ---------------------------------------------------------------- timeline (RF1)
+  // A timeline não é um recurso único: é uma visão montada sobre os demais,
+  // ordenada da data mais recente para a mais antiga.
+  function timeline() {
+    var eventos = [];
+    estado.Encounter.forEach(function (e) {
+      var prof = profissional(e.profissionalId);
+      var internacao = e.tipo === 'internacao';
+      eventos.push({
+        id: e.id, recurso: 'Encounter', tipo: internacao ? 'internacao' : 'consulta', data: e.data,
+        especialidade: e.especialidade,
+        titulo: (internacao ? 'Internação' : 'Consulta') + ' · ' + e.especialidade,
+        detalhe: [prof ? prof.nome : null, e.local].filter(Boolean).join(' · '),
+        status: e.status, registro: e
+      });
+    });
+    estado.DocumentReference.forEach(function (d) {
+      if (d.tipo !== 'exame') return;
+      eventos.push({ id: d.id, recurso: 'DocumentReference', tipo: 'exame', data: d.data,
+        especialidade: d.especialidade, titulo: d.titulo, detalhe: d.origem, registro: d });
+    });
+    estado.MedicationRequest.forEach(function (m) {
+      if (m.origem !== 'prescrita') return;
+      var prof = profissional(m.profissionalId);
+      eventos.push({ id: m.id, recurso: 'MedicationRequest', tipo: 'prescricao', data: m.data,
+        especialidade: m.especialidade, titulo: m.medicamento,
+        detalhe: [prof ? prof.nome : null, prof ? prof.especialidade : null].filter(Boolean).join(' · '),
+        registro: m });
+    });
+    eventos.sort(function (a, b) { return a.data < b.data ? 1 : (a.data > b.data ? -1 : 0); });
+    return eventos;
+  }
+
+  function especialidades() {
+    var vistas = {};
+    timeline().forEach(function (e) { if (e.especialidade) vistas[e.especialidade] = true; });
+    return Object.keys(vistas).sort();
+  }
+
+  // ---------------------------------------------------------------- anamnese (RF2)
+  // Grava a anamnese respondida e desdobra as respostas nos recursos correspondentes.
+  // exemplo = true: anamnese pré-carregada pelo próprio Elo para a demonstração (não foi a participante).
+  function enviarAnamnese(respostas, exemplo) {
+    var pac = paciente();
+    var quando = agora();
+    var qr = { id: novoId('anamnese'), pacienteId: pac.id, consultaId: 'enc-endocrino',
+      enviadaEm: quando, autor: exemplo ? 'exemplo' : 'paciente', exemplo: !!exemplo, respostas: respostas };
+    estado.QuestionnaireResponse.push(qr);
+
+    respostas.sintomas.forEach(function (s) {
+      estado.Observation.push({ id: novoId('obs'), pacienteId: pac.id, data: quando,
+        categoria: 'sintoma', descricao: s, origem: 'relatado pela paciente' });
+    });
+    respostas.medicacoes.forEach(function (m) {
+      estado.MedicationRequest.push({ id: novoId('med'), pacienteId: pac.id, profissionalId: null,
+        data: quando, medicamento: m.nome, posologia: m.posologia, origem: 'relatada', especialidade: '' });
+    });
+    respostas.alergias.forEach(function (a) {
+      estado.AllergyIntolerance.push({ id: novoId('alergia'), pacienteId: pac.id, data: quando,
+        substancia: a, origem: 'relatada pela paciente' });
+    });
+    respostas.condicoes.forEach(function (c) {
+      estado.Condition.push({ id: novoId('cond'), pacienteId: pac.id, data: quando,
+        descricao: c, origem: 'relatada pela paciente' });
+    });
+
+    estado.rascunhoAnamnese = null;
+    if (exemplo) auditar('sistema', 'Elo (demonstração)', 'Pré-carregou a anamnese de exemplo da paciente fictícia', profissional('med-marcos').nome);
+    else auditar('paciente', pac.nome, 'Enviou a anamnese pré-consulta', profissional('med-marcos').nome);
+    salvar();
+    return qr;
+  }
+
+  // Anamnese de exemplo, já enviada pela paciente fictícia. Usada quando o participante entra
+  // direto como médico (roteiro do piloto: "abra a anamnese já enviada pela paciente").
+  var ANAMNESE_EXEMPLO = {
+    motivo: 'Cansaço persistente e ganho de peso nos últimos meses.', duracao: 'Meses',
+    sintomas: ['Cansaço', 'Ganho de peso', 'Sono ruim'],
+    medicacoes: [{ nome: 'Metformina 850 mg', posologia: '2×/dia' }],
+    alergias: ['Dipirona'], condicoes: []
+  };
+  // Não carrega se já houver anamnese enviada ou em andamento: o rascunho de quem está respondendo
+  // no mesmo aparelho nunca é apagado.
+  function carregarAnamneseExemplo() {
+    if (anamnese() || estado.rascunhoAnamnese) return null;
+    var qr = enviarAnamnese(JSON.parse(JSON.stringify(ANAMNESE_EXEMPLO)), true);
+    concederAcesso('med-marcos', true);
+    return qr;
+  }
+
+  // ---------------------------------------------------------------- atendimento (RF3)
+  function finalizarAtendimento(dadosAtendimento) {
+    var enc = consultaAtual();
+    var pac = paciente();
+    // RNF2: a regra também vale na camada de dados, não só na tela.
+    if (!consentimentoAtivo(enc.profissionalId)) return false;
+    var quando = agora();
+    enc.nota = dadosAtendimento.nota;
+    enc.conduta = dadosAtendimento.conduta;
+    enc.status = 'realizada';
+    enc.finalizadaEm = quando;
+    // A consulta passa a ter a data em que de fato aconteceu (a agendada é sempre o dia seguinte).
+    enc.data = dataLocal(new Date());
+
+    [['Peso', dadosAtendimento.peso, 'kg'], ['Pressão arterial', dadosAtendimento.pa, 'mmHg'],
+     ['Frequência cardíaca', dadosAtendimento.fc, 'bpm']].forEach(function (v) {
+      if (!v[1]) return;
+      estado.Observation.push({ id: novoId('obs'), pacienteId: pac.id, data: enc.data,
+        categoria: 'sinal vital', descricao: v[0], valor: v[1], unidade: v[2],
+        origem: 'registrado em consulta', consultaId: enc.id });
+    });
+    dadosAtendimento.prescricoes.forEach(function (p) {
+      estado.MedicationRequest.push({ id: novoId('med'), pacienteId: pac.id,
+        profissionalId: enc.profissionalId, data: enc.data, medicamento: p.medicamento,
+        posologia: p.posologia, origem: 'prescrita', especialidade: enc.especialidade,
+        consultaId: enc.id });
+    });
+    estado.rascunhoAtendimento = null;
+    auditar('medico', profissional(enc.profissionalId).nome, 'Registrou a evolução clínica e finalizou o atendimento', pac.nome);
+    salvar();
+    return true;
+  }
+
+  function anexarDocumento(nome) {
+    var doc = { id: novoId('doc'), pacienteId: paciente().id, tipo: 'anexo', data: agora(),
+      titulo: nome, origem: 'Anexado pelo médico', especialidade: '', resultados: [] };
+    estado.DocumentReference.push(doc);
+    auditar('medico', profissional('med-marcos').nome, 'Anexou o documento ' + nome, paciente().nome);
+    salvar();
+    return doc;
+  }
+
+  carregar();
+
+  window.Elo = window.Elo || {};
+  window.Elo.dados = {
+    estado: function () { return estado; },
+    salvar: salvar, reiniciar: reiniciar, novoId: novoId, agora: agora,
+    paciente: paciente, profissional: profissional, consultaAtual: consultaAtual, anamnese: anamnese,
+    consentimentoAtivo: consentimentoAtivo, concederAcesso: concederAcesso, revogarAcesso: revogarAcesso,
+    auditar: auditar, timeline: timeline, especialidades: especialidades,
+    enviarAnamnese: enviarAnamnese, carregarAnamneseExemplo: carregarAnamneseExemplo,
+    finalizarAtendimento: finalizarAtendimento,
+    anexarDocumento: anexarDocumento
+  };
+})();
+
+</script>
+  <script>
+/*
+ * app.js — telas e navegação do Elo, versão beta do TG II.
+ *
+ * Fluxos implementados (Capítulo 5 do TG):
+ *   Fluxo 1 — anamnese pré-consulta, respondida pela paciente (RF2)
+ *   Fluxo 2 — painel do médico, com anamnese, evolução clínica e histórico (RF3)
+ *   Fluxo 3 — timeline longitudinal sob controle da paciente (RF1)
+ *
+ * Não há login: o perfil (paciente ou médico) é escolhido na tela de entrada.
+ * A navegação usa o trecho depois do "#" no endereço (por exemplo, #/paciente/historico).
+ */
+(function () {
+  'use strict';
+
+  var D = window.Elo.dados;
+
+  // Beta do piloto (TG II): uso anônimo e à distância. Não há "Sessão de teste" (código do participante,
+  // medidas e CSV) nem seletor de arquivo real: essas partes ficaram só no elo-prototipo/.
+  // Ver app/DECISOES_DE_PROJETO.md.
+  var app = document.getElementById('app');
+  var faixa = document.getElementById('faixa-demo');
+
+  // Estado que não precisa ser guardado: filtros da timeline, janela aberta, erros de formulário.
+  var visual = { filtroTipo: 'tudo', filtroEspecialidade: 'todas', modal: null, erro: '' };
+
+  // ---------------------------------------------------------------- utilidades
+  function esc(texto) {
+    return String(texto == null ? '' : texto)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  function doisDigitos(n) { return (n < 10 ? '0' : '') + n; }
+  function dataCurta(iso) {
+    var d = new Date(iso);
+    return doisDigitos(d.getDate()) + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function hora(iso) {
+    var d = new Date(iso);
+    return doisDigitos(d.getHours()) + ':' + doisDigitos(d.getMinutes());
+  }
+  function dataHora(iso) { return dataCurta(iso) + ', ' + hora(iso); }
+  function diaDaSemana(iso) {
+    var d = new Date(iso);
+    return DIAS[d.getDay()] + ', ' + d.getDate() + ' ' + MESES[d.getMonth()];
+  }
+  function haQuantoTempo(iso) {
+    var minutos = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (minutos < 1) return 'há instantes';
+    if (minutos < 60) return 'há ' + minutos + ' min';
+    var horas = Math.round(minutos / 60);
+    if (horas < 24) return 'há ' + horas + ' h';
+    var dias = Math.round(horas / 24);
+    return 'há ' + dias + (dias === 1 ? ' dia' : ' dias');
+  }
+  function idade(nascimentoIso, referenciaIso) {
+    var n = new Date(nascimentoIso), r = new Date(referenciaIso);
+    var anos = r.getFullYear() - n.getFullYear();
+    if (r.getMonth() < n.getMonth() || (r.getMonth() === n.getMonth() && r.getDate() < n.getDate())) anos -= 1;
+    return anos;
+  }
+  function rota() { return (window.location.hash || '#/').replace(/^#/, '') || '/'; }
+  function ir(caminho) { window.location.hash = '#' + caminho; }
+
+  var ROTULO_TIPO = { consulta: 'Consulta', exame: 'Exame', prescricao: 'Prescrição', internacao: 'Internação' };
+
+  // ---------------------------------------------------------------- rascunhos
+  function rascunhoAnamnese() {
+    var e = D.estado();
+    if (!e.rascunhoAnamnese) {
+      e.rascunhoAnamnese = { passo: 1, motivo: '', duracao: '', sintomas: [], medicacoes: [],
+        semMedicacoes: false, alergias: [], semAlergias: false, condicoes: [], semCondicoes: false,
+        autoriza: false, novaMedNome: '', novaMedPos: '', novaAlergia: '' };
+    }
+    return e.rascunhoAnamnese;
+  }
+  function rascunhoAtendimento() {
+    var e = D.estado();
+    if (!e.rascunhoAtendimento) {
+      e.rascunhoAtendimento = { aba: 'nota', nota: '', conduta: '', peso: '', pa: '', fc: '',
+        prescricoes: [], novaPrescMed: '', novaPrescPos: '' };
+    }
+    return e.rascunhoAtendimento;
+  }
+  function alternar(lista, valor) {
+    var i = lista.indexOf(valor);
+    if (i === -1) lista.push(valor); else lista.splice(i, 1);
+  }
+
+  // Opções ilustrativas do formulário de endocrinologia (conteúdo clínico a validar com médico).
+  var OPC_DURACAO = ['Dias', 'Semanas', 'Meses', 'Anos'];
+  var OPC_SINTOMAS = ['Cansaço', 'Ganho de peso', 'Perda de peso', 'Sede excessiva', 'Sono ruim', 'Queda de cabelo'];
+  var OPC_ALERGIAS = ['Dipirona', 'Penicilina', 'Anti-inflamatórios', 'Látex', 'Contraste iodado'];
+  var OPC_CONDICOES = ['Diabetes tipo 2', 'Hipertensão', 'Hipotireoidismo', 'Colesterol alto', 'Asma'];
+
+  // ================================================================ FAIXA DE DEMONSTRAÇÃO
+  function desenharFaixa() {
+    var r = rota();
+    var links = '';
+    if (r !== '/') links += '<a href="#/">Trocar perfil</a>';
+    links += '<button type="button" class="botao-reiniciar" data-acao-faixa="reiniciar">Reiniciar</button>';
+    faixa.innerHTML = '<span><strong>Elo · versão beta.</strong> Dados fictícios: não insira dados pessoais.</span>' +
+      '<nav aria-label="Demonstração">' + links + '</nav>';
+  }
+
+  // ================================================================ ENTRADA
+  function telaEntrada() {
+    var pac = D.paciente(), med = D.profissional('med-marcos');
+    return '' +
+      '<div class="entrada">' +
+        '<p class="marca marca-grande">Elo<span>.</span></p>' +
+        '<h1>Histórico clínico longitudinal centrado no paciente</h1>' +
+        '<p class="entrada-sub">Escolha o perfil para usar a versão beta.</p>' +
+        '<div class="entrada-perfis">' +
+          '<a class="perfil" href="#/paciente">' +
+            '<span class="avatar avatar-ambar">' + esc(pac.iniciais) + '</span>' +
+            '<span class="perfil-texto"><strong>Entrar com a conta genérica de paciente</strong>' +
+            '<span>' + esc(pac.nome) + ' · responde a anamnese e consulta o próprio histórico</span></span>' +
+          '</a>' +
+          '<a class="perfil" href="#/medico">' +
+            '<span class="avatar">' + esc(med.iniciais) + '</span>' +
+            '<span class="perfil-texto"><strong>Entrar com a conta genérica de médico</strong>' +
+            '<span>' + esc(med.nome) + ' · ' + esc(med.especialidade) + ' · atende com a anamnese em mãos</span></span>' +
+          '</a>' +
+        '</div>' +
+        '<p class="entrada-nota">Contas de demonstração, sem senha. Todos os dados são fictícios: não digite nome, CPF, telefone ou qualquer dado real.</p>' +
+      '</div>';
+  }
+
+  // ================================================================ PACIENTE
+  function moldeCelular(conteudo, abaAtiva) {
+    function aba(id, rotulo, caminho) {
+      return '<a href="#' + caminho + '"' + (abaAtiva === id ? ' class="ativa" aria-current="page"' : '') + '>' + rotulo + '</a>';
+    }
+    return '' +
+      '<div class="celular">' +
+        '<header class="celular-topo">' +
+          '<span class="marca">Elo<span>.</span></span>' +
+          '<span class="selo-posse" title="O histórico pertence à paciente">Seu histórico</span>' +
+        '</header>' +
+        '<div class="celular-conteudo">' + conteudo + '</div>' +
+        '<nav class="celular-abas" aria-label="Seções da paciente">' +
+          aba('inicio', 'Início', '/paciente') +
+          aba('historico', 'Linha do tempo', '/paciente/historico') +
+          aba('acessos', 'Acessos', '/paciente/acessos') +
+        '</nav>' +
+      '</div>';
+  }
+
+  // ---- Fluxo 1, tela 1: convite vinculado à consulta (Figura 1)
+  function telaPacienteInicio() {
+    var enc = D.consultaAtual(), med = D.profissional(enc.profissionalId), anam = D.anamnese();
+    var corpo;
+    if (enc.status === 'realizada') {
+      corpo = '<p>Sua consulta foi realizada e já está registrada na sua linha do tempo.</p>' +
+        '<a class="botao botao-principal botao-largo" href="#/paciente/historico">Ver minha linha do tempo</a>';
+    } else if (anam) {
+      corpo = (anam.exemplo
+          ? '<p class="ok-linha">Uma anamnese de exemplo foi pré-carregada para a demonstração.</p>'
+          : '<p class="ok-linha">Anamnese enviada ' + esc(haQuantoTempo(anam.enviadaEm)) + '.</p>') +
+        '<p>O ' + esc(med.nome) + ' já recebe suas respostas organizadas antes da consulta.</p>' +
+        '<button class="botao botao-claro botao-largo" data-acao="ver-anamnese">Ver minhas respostas</button>';
+    } else {
+      var comecou = !!D.estado().rascunhoAnamnese;
+      corpo = '<p>Responda sua anamnese <strong>antes da consulta</strong>. Leva cerca de 4 minutos e libera mais tempo para você e o médico conversarem.</p>' +
+        '<button class="botao botao-principal botao-largo" data-acao="comecar-anamnese">' +
+        (comecou ? 'Continuar anamnese' : 'Começar anamnese') + '</button>' +
+        '<p class="legenda centro">Formulário adaptado à ' + esc(enc.especialidade.toLowerCase()) + '</p>';
+    }
+    // Mesmo aparelho depois do teste do médico: a paciente não tem mais a anamnese para responder.
+    if ((enc.status === 'realizada' || anam) && (!anam || anam.exemplo)) {
+      corpo += '<p class="aviso">Para fazer o teste da paciente do começo, toque em <strong>Reiniciar</strong>, no topo da tela.</p>';
+    }
+    return moldeCelular(
+      '<section class="cartao">' +
+        '<p class="sobretitulo">' + (enc.status === 'realizada' ? 'Consulta realizada' : 'Consulta agendada') + '</p>' +
+        '<div class="medico-linha"><span class="avatar">' + esc(med.iniciais) + '</span>' +
+          '<div><strong class="nome-forte">' + esc(med.nome) + '</strong><span>' + esc(med.especialidade) + '</span></div></div>' +
+        '<p class="quando"><strong>' + esc(diaDaSemana(enc.data)) + '</strong> · ' + esc(hora(enc.data)) + ' · ' + esc(enc.local) + '</p>' +
+        corpo +
+      '</section>', 'inicio');
+  }
+
+  // ---- Fluxo 1, telas 2 a 5: formulário em etapas (Figura 2)
+  function fichas(opcoes, selecionadas, acao) {
+    return '<div class="fichas">' + opcoes.map(function (o) {
+      var marcada = selecionadas.indexOf(o) !== -1;
+      return '<button type="button" class="ficha' + (marcada ? ' marcada' : '') + '" aria-pressed="' + marcada +
+        '" data-acao="' + acao + '" data-valor="' + esc(o) + '">' + (marcada ? '✓ ' : '') + esc(o) + '</button>';
+    }).join('') + '</div>';
+  }
+  function avisoIlustrativo() {
+    return '<p class="aviso"><strong>Campos clínicos ilustrativos,</strong> ainda não validados por médico.</p>';
+  }
+  // Dados fictícios sugeridos para o teste (roteiro do piloto: "preencha com os dados fictícios sugeridos").
+  var SUGESTOES = {
+    1: 'Motivo: “Cansaço e ganho de peso”. Há quanto tempo: Meses. Sintomas: Cansaço e Ganho de peso.',
+    2: 'Toque em “+ Metformina 850 mg”, que já está no seu histórico.',
+    3: 'Alergia: Dipirona. Condições: marque “Nenhuma destas”.'
+  };
+  function sugestao(passo) {
+    if (!SUGESTOES[passo]) return '';
+    return '<p class="sugestao"><strong>Dados fictícios sugeridos para o teste.</strong> ' + SUGESTOES[passo] + '</p>';
+  }
+  function erroHtml() {
+    return visual.erro ? '<p class="erro" role="alert">' + esc(visual.erro) + '</p>' : '';
+  }
+
+  function telaAnamnese() {
+    if (D.anamnese()) return telaAnamneseEnviada();
+    var r = rascunhoAnamnese();
+    var barras = [1, 2, 3].map(function (n) {
+      return '<span class="' + (r.passo >= n ? 'cheia' : '') + '"></span>';
+    }).join('');
+    var corpo = sugestao(r.passo), titulo = '';
+
+    if (r.passo === 1) {
+      titulo = 'Passo 1 de 3 · Sintomas';
+      corpo +=
+        '<label class="pergunta" for="campo-motivo">Qual o motivo principal da consulta?</label>' +
+        '<textarea id="campo-motivo" rows="3" data-campo="motivo" placeholder="Escreva com suas palavras">' + esc(r.motivo) + '</textarea>' +
+        '<p class="pergunta">Há quanto tempo?</p>' +
+        fichas(OPC_DURACAO, r.duracao ? [r.duracao] : [], 'anam-duracao') +
+        '<p class="pergunta">Sente algum destes sintomas? <span class="dica">Toque para marcar</span></p>' +
+        fichas(OPC_SINTOMAS, r.sintomas, 'anam-sintoma') +
+        avisoIlustrativo();
+    } else if (r.passo === 2) {
+      titulo = 'Passo 2 de 3 · Medicações em uso';
+      var doHistorico = D.estado().MedicationRequest.filter(function (m) {
+        return m.origem === 'prescrita' && !r.medicacoes.some(function (x) { return x.nome === m.medicamento; });
+      });
+      corpo += '<p class="pergunta">Quais remédios você usa hoje?</p>';
+      if (r.medicacoes.length) {
+        corpo += '<ul class="lista-itens">' + r.medicacoes.map(function (m, i) {
+          return '<li><span><strong>' + esc(m.nome) + '</strong>' + (m.posologia ? ' · ' + esc(m.posologia) : '') + '</span>' +
+            '<button type="button" class="link" data-acao="anam-med-remover" data-indice="' + i + '" aria-label="Remover ' + esc(m.nome) + '">Remover</button></li>';
+        }).join('') + '</ul>';
+      }
+      if (doHistorico.length && !r.semMedicacoes) {
+        corpo += '<p class="dica">Do seu histórico — ainda usa?</p><div class="fichas">' + doHistorico.map(function (m) {
+          return '<button type="button" class="ficha" data-acao="anam-med-historico" data-id="' + esc(m.id) + '">+ ' +
+            esc(m.medicamento) + ' (' + esc(m.posologia) + ')</button>';
+        }).join('') + '</div>';
+      }
+      if (!r.semMedicacoes) {
+        corpo += '<div class="adicionar">' +
+          '<label for="campo-med-nome">Remédio e dose</label>' +
+          '<input id="campo-med-nome" type="text" data-campo="novaMedNome" value="' + esc(r.novaMedNome) + '" placeholder="Ex.: Losartana 50 mg">' +
+          '<label for="campo-med-pos">Como toma</label>' +
+          '<input id="campo-med-pos" type="text" data-campo="novaMedPos" value="' + esc(r.novaMedPos) + '" placeholder="Ex.: 1 vez ao dia">' +
+          '<button type="button" class="botao botao-claro" data-acao="anam-med-adicionar">Adicionar remédio</button></div>';
+      }
+      corpo += '<label class="marcar"><input type="checkbox" data-acao="anam-sem-med"' + (r.semMedicacoes ? ' checked' : '') + '> Não uso nenhum remédio</label>';
+    } else if (r.passo === 3) {
+      titulo = 'Passo 3 de 3 · Alergias e condições';
+      var extras = r.alergias.filter(function (a) { return OPC_ALERGIAS.indexOf(a) === -1; });
+      corpo += '<p class="pergunta">Tem alergia a algum remédio ou substância?</p>';
+      if (!r.semAlergias) {
+        corpo += fichas(OPC_ALERGIAS.concat(extras), r.alergias, 'anam-alergia') +
+          '<div class="adicionar em-linha"><label for="campo-alergia" class="so-leitor">Outra alergia</label>' +
+          '<input id="campo-alergia" type="text" data-campo="novaAlergia" value="' + esc(r.novaAlergia) + '" placeholder="Outra alergia">' +
+          '<button type="button" class="botao botao-claro" data-acao="anam-alergia-adicionar">Adicionar</button></div>';
+      }
+      corpo += '<label class="marcar"><input type="checkbox" data-acao="anam-sem-alergia"' + (r.semAlergias ? ' checked' : '') + '> Não tenho alergias conhecidas</label>' +
+        '<p class="pergunta">Já teve diagnóstico de alguma destas condições?</p>';
+      if (!r.semCondicoes) corpo += fichas(OPC_CONDICOES, r.condicoes, 'anam-condicao');
+      corpo += '<label class="marcar"><input type="checkbox" data-acao="anam-sem-condicao"' + (r.semCondicoes ? ' checked' : '') + '> Nenhuma destas</label>';
+    } else {
+      titulo = 'Revisão · confira antes de enviar';
+      var med = D.profissional('med-marcos');
+      corpo = resumoRespostas({
+        motivo: r.motivo, duracao: r.duracao, sintomas: r.sintomas, medicacoes: r.medicacoes,
+        alergias: r.alergias, condicoes: r.condicoes
+      }, true) +
+        '<label class="marcar consentimento"><input type="checkbox" data-acao="anam-autoriza"' + (r.autoriza ? ' checked' : '') + '> ' +
+        '<span>Autorizo o <strong>' + esc(med.nome) + '</strong> a acessar esta anamnese e o meu histórico para a consulta. ' +
+        'São dados de saúde, tratados como dados sensíveis (LGPD). Posso retirar a autorização a qualquer momento em “Acessos”.</span></label>';
+    }
+
+    var botoes = '<div class="acoes">' +
+      '<button type="button" class="botao botao-claro" data-acao="anam-voltar">Voltar</button>' +
+      '<button type="button" class="botao botao-principal" data-acao="anam-avancar">' + (r.passo === 4 ? 'Enviar anamnese' : 'Continuar') + '</button></div>';
+
+    return moldeCelular(
+      '<div class="progresso" role="img" aria-label="' + esc(titulo) + '">' + barras + '</div>' +
+      '<section class="cartao"><p class="sobretitulo">' + esc(titulo) + '</p>' + corpo + erroHtml() + '</section>' + botoes, 'inicio');
+  }
+
+  // Resumo das respostas, usado na revisão da paciente e na tela "minhas respostas".
+  function resumoRespostas(resp, comEditar) {
+    function bloco(rotulo, valor, passo) {
+      return '<div class="resumo-bloco"><div><p class="sobretitulo">' + rotulo + '</p><p>' + valor + '</p></div>' +
+        (comEditar ? '<button type="button" class="link" data-acao="anam-ir" data-passo="' + passo + '">Editar</button>' : '') + '</div>';
+    }
+    var meds = resp.medicacoes.length
+      ? resp.medicacoes.map(function (m) { return esc(m.nome) + (m.posologia ? ' (' + esc(m.posologia) + ')' : ''); }).join('; ')
+      : 'Nenhum remédio em uso';
+    return bloco('Motivo da consulta', esc(resp.motivo), 1) +
+      bloco('Há quanto tempo', esc(resp.duracao), 1) +
+      bloco('Sintomas', resp.sintomas.length ? resp.sintomas.map(esc).join(', ') : 'Nenhum marcado', 1) +
+      bloco('Medicações em uso', meds, 2) +
+      bloco('Alergias', resp.alergias.length ? resp.alergias.map(esc).join(', ') : 'Sem alergias conhecidas', 3) +
+      bloco('Condições prévias', resp.condicoes.length ? resp.condicoes.map(esc).join(', ') : 'Nenhuma', 3);
+  }
+
+  function telaAnamneseEnviada() {
+    var anam = D.anamnese(), med = D.profissional('med-marcos');
+    if (!anam) { ir('/paciente'); return ''; }
+    return moldeCelular(
+      '<section class="cartao">' +
+        '<p class="sobretitulo">Anamnese enviada</p>' +
+        '<p class="ok-linha">Pronto. O ' + esc(med.nome) + ' recebe suas respostas antes da consulta.</p>' +
+        '<p class="legenda">Enviada em ' + esc(dataHora(anam.enviadaEm)) + '</p>' +
+        resumoRespostas(anam.respostas, false) +
+      '</section>' +
+      '<div class="acoes"><a class="botao botao-claro" href="#/paciente">Início</a>' +
+      '<a class="botao botao-principal" href="#/paciente/historico">Ver minha linha do tempo</a></div>', 'inicio');
+  }
+
+  // ---- Fluxo 3: timeline longitudinal (Figuras 4 e 5)
+  function itensTimeline(eventos, clicavel) {
+    if (!eventos.length) return '<p class="vazio">Nenhum evento para este filtro.</p>';
+    return '<ol class="timeline">' + eventos.map(function (e) {
+      var selo = '<span class="selo selo-' + e.tipo + '">' + ROTULO_TIPO[e.tipo] + '</span>';
+      var situacao = e.status === 'agendada' ? '<span class="selo selo-neutro">Agendada</span>' : '';
+      var miolo = '<span class="tl-topo"><span>' + selo + situacao + '</span><time>' + esc(dataCurta(e.data)) + '</time></span>' +
+        '<strong>' + esc(e.titulo) + '</strong><span class="tl-detalhe">' + esc(e.detalhe) + '</span>';
+      return '<li class="tl-' + e.tipo + '">' +
+        (clicavel ? '<button type="button" class="tl-cartao" data-acao="abrir-evento" data-id="' + esc(e.id) + '">' + miolo + '</button>'
+                  : '<div class="tl-cartao">' + miolo + '</div>') + '</li>';
+    }).join('') + '</ol>';
+  }
+
+  function telaHistorico() {
+    var pac = D.paciente();
+    var todos = D.timeline();
+    var filtrados = todos.filter(function (e) {
+      return (visual.filtroTipo === 'tudo' || e.tipo === visual.filtroTipo) &&
+             (visual.filtroEspecialidade === 'todas' || e.especialidade === visual.filtroEspecialidade);
+    });
+    var tipos = [['tudo', 'Tudo'], ['consulta', 'Consultas'], ['exame', 'Exames'], ['prescricao', 'Prescrições'], ['internacao', 'Internações']];
+    var filtros = '<div class="fichas filtros" role="group" aria-label="Filtrar por tipo de evento">' + tipos.map(function (t) {
+      var ativa = visual.filtroTipo === t[0];
+      return '<button type="button" class="ficha filtro' + (ativa ? ' ativa' : '') + '" aria-pressed="' + ativa +
+        '" data-acao="filtro-tipo" data-valor="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div>';
+    var seletor = '<label class="filtro-esp">Especialidade <select data-acao="filtro-especialidade">' +
+      '<option value="todas">Todas</option>' + D.especialidades().map(function (s) {
+        return '<option value="' + esc(s) + '"' + (visual.filtroEspecialidade === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('') + '</select></label>';
+    return moldeCelular(
+      '<p class="sobretitulo">Prontuário de</p><h1 class="titulo-serifa">' + esc(pac.nome) + '</h1>' +
+      filtros + seletor + itensTimeline(filtrados, true), 'historico');
+  }
+
+  // ---- Acessos: autorização (RNF2) e trilha de auditoria (RNF3) visíveis à paciente
+  function linhasAuditoria(eventos) {
+    if (!eventos.length) return '<p class="vazio">Nenhum acesso registrado até agora.</p>';
+    return '<ol class="auditoria">' + eventos.slice().reverse().map(function (a) {
+      return '<li><time>' + esc(dataHora(a.quando)) + '</time><span><strong>' + esc(a.ator) + '</strong> — ' +
+        esc(a.acao) + (a.alvo ? ' <span class="legenda">(' + esc(a.alvo) + ')</span>' : '') + '</span></li>';
+    }).join('') + '</ol>';
+  }
+
+  function telaAcessos() {
+    var med = D.profissional('med-marcos');
+    var consent = D.consentimentoAtivo(med.id);
+    var situacao = consent
+      ? '<p class="ok-linha">Acesso autorizado desde ' + esc(dataHora(consent.concedidoEm)) + '.</p>' +
+        '<p class="legenda">Finalidade: ' + esc(consent.finalidade) + '. Base legal: ' + esc(consent.baseLegal) + '.</p>' +
+        '<button type="button" class="botao botao-claro botao-largo" data-acao="revogar-acesso">Retirar autorização</button>'
+      : '<p>Sem autorização. Este médico não consegue ver sua anamnese nem seu histórico.</p>' +
+        (D.anamnese() ? '<button type="button" class="botao botao-principal botao-largo" data-acao="conceder-acesso">Autorizar acesso</button>'
+                      : '<p class="legenda">A autorização é dada ao enviar a anamnese.</p>');
+    return moldeCelular(
+      '<p class="sobretitulo">Controle de acesso</p><h1 class="titulo-serifa">Quem vê seu histórico</h1>' +
+      '<section class="cartao"><div class="medico-linha"><span class="avatar">' + esc(med.iniciais) + '</span>' +
+        '<div><strong class="nome-forte">' + esc(med.nome) + '</strong><span>' + esc(med.especialidade) + '</span></div></div>' + situacao + '</section>' +
+      '<h2 class="subtitulo">Registro de acessos</h2>' +
+      '<section class="cartao">' + linhasAuditoria(D.estado().AuditEvent) + '</section>', 'acessos');
+  }
+
+  // ================================================================ MÉDICO
+  function moldeMedico(conteudo, ativa) {
+    var med = D.profissional('med-marcos');
+    function item(id, rotulo, caminho) {
+      return '<a href="#' + caminho + '"' + (ativa === id ? ' class="ativa" aria-current="page"' : '') + '>' + rotulo + '</a>';
+    }
+    return '' +
+      '<div class="painel">' +
+        '<aside class="lateral">' +
+          '<p class="marca marca-clara">Elo<span>.</span></p>' +
+          '<div class="medico-linha clara"><span class="avatar avatar-escuro">' + esc(med.iniciais) + '</span>' +
+            '<div><strong>' + esc(med.nome) + '</strong><span>' + esc(med.especialidade) + ' · ' + esc(med.registro) + '</span></div></div>' +
+          '<nav aria-label="Seções do médico">' +
+            item('agenda', 'Agenda', '/medico') +
+            item('atendimento', 'Atendimento', '/medico/atendimento') +
+            item('pacientes', 'Pacientes', '/medico/pacientes') +
+            item('anamneses', 'Anamneses', '/medico/anamneses') +
+          '</nav>' +
+        '</aside>' +
+        '<div class="painel-conteudo">' + conteudo + '</div>' +
+      '</div>';
+  }
+
+  // Distingue a anamnese pré-carregada para a demonstração da enviada por quem está testando.
+  function rotuloAutoria(anam) {
+    return anam.exemplo ? 'Exemplo pré-carregado (fictício)' : 'Respondida pela paciente';
+  }
+  function seloAnamnese() {
+    var anam = D.anamnese();
+    if (anam && anam.exemplo) return '<span class="selo-posse">Anamnese de exemplo (pré-carregada)</span>';
+    return anam ? '<span class="selo-posse">Anamnese recebida ' + esc(haQuantoTempo(anam.enviadaEm)) + '</span>'
+                : '<span class="selo selo-neutro">Anamnese pendente</span>';
+  }
+
+  function telaAgenda() {
+    var enc = D.consultaAtual(), pac = D.paciente();
+    return moldeMedico(
+      '<header class="cabecalho-simples"><h1>Agenda</h1><p>' + esc(diaDaSemana(enc.data)) + ' · ' + esc(enc.local) + '</p></header>' +
+      '<div class="miolo"><a class="linha-agenda" href="#/medico/atendimento">' +
+        '<time>' + esc(hora(enc.data)) + '</time>' +
+        '<span class="avatar avatar-ambar">' + esc(pac.iniciais) + '</span>' +
+        '<span class="linha-texto"><strong>' + esc(pac.nome) + '</strong><span>1ª consulta em ' + esc(enc.especialidade.toLowerCase()) + '</span></span>' +
+        (enc.status === 'realizada' ? '<span class="selo selo-consulta">Atendimento finalizado</span>' : seloAnamnese()) +
+      '</a></div>', 'agenda');
+  }
+
+  function telaPacientes() {
+    var pac = D.paciente(), enc = D.consultaAtual();
+    return moldeMedico(
+      '<header class="cabecalho-simples"><h1>Pacientes</h1><p>Pacientes com consulta com você</p></header>' +
+      '<div class="miolo"><a class="linha-agenda" href="#/medico/atendimento">' +
+        '<span class="avatar avatar-ambar">' + esc(pac.iniciais) + '</span>' +
+        '<span class="linha-texto"><strong>' + esc(pac.nome) + '</strong><span>' + idade(pac.nascimento, enc.data) + ' anos · ' + esc(pac.sexo) + '</span></span>' +
+        '<span class="legenda">' + esc(dataCurta(enc.data)) + '</span></a></div>', 'pacientes');
+  }
+
+  function telaAnamneses() {
+    var anam = D.anamnese(), pac = D.paciente();
+    var corpo = anam
+      ? '<a class="linha-agenda" href="#/medico/atendimento"><span class="avatar avatar-ambar">' + esc(pac.iniciais) + '</span>' +
+        '<span class="linha-texto"><strong>' + esc(pac.nome) + '</strong><span>Recebida em ' + esc(dataHora(anam.enviadaEm)) + '</span></span>' +
+        '<span class="selo-posse">' + rotuloAutoria(anam) + '</span></a>'
+      : '<p class="vazio">Nenhuma anamnese recebida ainda. A paciente ' + esc(pac.nome) + ' foi convidada a responder antes da consulta.</p>';
+    return moldeMedico(
+      '<header class="cabecalho-simples"><h1>Anamneses</h1><p>Respostas enviadas pelos pacientes antes da consulta</p></header>' +
+      '<div class="miolo">' + corpo + '</div>', 'anamneses');
+  }
+
+  // ---- Fluxo 2: painel da consulta (Figura 3)
+  function cartaoInfo(rotulo, conteudo, largo) {
+    return '<div class="info' + (largo ? ' info-larga' : '') + '"><p class="sobretitulo">' + rotulo + '</p>' + conteudo + '</div>';
+  }
+  function etiquetas(lista, classe, vazio) {
+    if (!lista.length) return '<p class="legenda">' + vazio + '</p>';
+    return '<div class="etiquetas">' + lista.map(function (x) { return '<span class="etiqueta ' + classe + '">' + esc(x) + '</span>'; }).join('') + '</div>';
+  }
+
+  function telaAtendimento() {
+    var pac = D.paciente(), enc = D.consultaAtual(), med = D.profissional(enc.profissionalId);
+    var anam = D.anamnese(), autorizado = !!D.consentimentoAtivo(med.id);
+    var cabecalho = '<header class="cabecalho-paciente"><span class="avatar avatar-ambar avatar-grande">' + esc(pac.iniciais) + '</span>' +
+      '<div><h1>' + esc(pac.nome) + '</h1><p>' + idade(pac.nascimento, enc.data) + ' anos · ' + esc(pac.sexo) + ' · 1ª consulta em ' + esc(enc.especialidade.toLowerCase()) + '</p></div>' +
+      seloAnamnese() + '</header>';
+
+    // --- coluna principal: anamnese
+    var blocoAnamnese;
+    if (anam && autorizado) {
+      var r = anam.respostas;
+      blocoAnamnese = '<div class="titulo-linha"><h2>Anamnese pré-consulta</h2><span class="selo-posse">' + rotuloAutoria(anam) + '</span></div>' +
+        '<div class="grade-info">' +
+          cartaoInfo('Motivo da consulta', '<p class="destaque">' + esc(r.motivo) + '</p>', true) +
+          cartaoInfo('Início / duração', '<p class="destaque">' + esc(r.duracao) + '</p>') +
+          cartaoInfo('Sintomas atuais', etiquetas(r.sintomas, 'etiqueta-verde', 'Nenhum marcado')) +
+          cartaoInfo('Medicações em uso', r.medicacoes.length ? r.medicacoes.map(function (m) {
+            return '<p class="destaque">' + esc(m.nome) + (m.posologia ? ' <span class="legenda">(' + esc(m.posologia) + ')</span>' : '') + '</p>';
+          }).join('') : '<p class="legenda">Nenhuma</p>') +
+          cartaoInfo('Alergias', etiquetas(r.alergias, 'etiqueta-vermelha', 'Sem alergias conhecidas')) +
+          cartaoInfo('Condições prévias', etiquetas(r.condicoes, 'etiqueta-neutra', 'Nenhuma'), true) +
+        '</div>';
+    } else if (anam && !autorizado) {
+      blocoAnamnese = '<div class="titulo-linha"><h2>Anamnese pré-consulta</h2></div>' +
+        '<p class="bloqueado">A paciente retirou a autorização de acesso. A anamnese e o histórico não estão disponíveis.</p>';
+    } else {
+      blocoAnamnese = '<div class="titulo-linha"><h2>Anamnese pré-consulta</h2></div>' +
+        (D.estado().rascunhoAnamnese
+          // Mesmo aparelho: a paciente começou a anamnese e trocou de perfil antes de enviar.
+          ? '<p class="aviso">A anamnese da paciente está em andamento neste aparelho. Termine-a no perfil da paciente ou toque em <strong>Reiniciar</strong>, no topo.</p>'
+          : '<p class="bloqueado">Aguardando a resposta da paciente. O convite foi enviado junto com o agendamento.</p>');
+    }
+
+    // --- coluna principal: evolução clínica
+    var evolucao;
+    if (enc.status === 'realizada') {
+      var sinais = D.estado().Observation.filter(function (o) { return o.consultaId === enc.id; });
+      var presc = D.estado().MedicationRequest.filter(function (m) { return m.consultaId === enc.id; });
+      evolucao = '<h2>Evolução clínica</h2><div class="registro-final">' +
+        '<p class="ok-linha">Atendimento finalizado em ' + esc(dataHora(enc.finalizadaEm)) + '. A consulta já aparece na linha do tempo da paciente.</p>' +
+        '<p class="sobretitulo">Nota da consulta</p><p class="texto-livre">' + esc(enc.nota) + '</p>' +
+        (enc.conduta ? '<p class="sobretitulo">Conduta</p><p class="texto-livre">' + esc(enc.conduta) + '</p>' : '') +
+        (presc.length ? '<p class="sobretitulo">Prescrições</p><ul>' + presc.map(function (p) { return '<li>' + esc(p.medicamento) + (p.posologia ? ' · ' + esc(p.posologia) : '') + '</li>'; }).join('') + '</ul>' : '') +
+        (sinais.length ? '<p class="sobretitulo">Sinais vitais</p><p>' + sinais.map(function (s) { return esc(s.descricao) + ': ' + esc(s.valor) + ' ' + esc(s.unidade); }).join(' · ') + '</p>' : '') +
+        '</div>';
+    } else {
+      var a = rascunhoAtendimento();
+      var campo = a.aba === 'nota'
+        ? '<label class="so-leitor" for="campo-nota">Nota da consulta</label>' +
+          '<textarea id="campo-nota" rows="6" data-campo-med="nota" placeholder="Registrar avaliação, hipótese diagnóstica e conduta...">' + esc(a.nota) + '</textarea>'
+        : '<label class="so-leitor" for="campo-conduta">Conduta</label>' +
+          '<textarea id="campo-conduta" rows="4" data-campo-med="conduta" placeholder="Orientações e próximos passos...">' + esc(a.conduta) + '</textarea>' +
+          '<p class="sobretitulo">Prescrições</p>' +
+          (a.prescricoes.length ? '<ul class="lista-itens">' + a.prescricoes.map(function (p, i) {
+            return '<li><span><strong>' + esc(p.medicamento) + '</strong>' + (p.posologia ? ' · ' + esc(p.posologia) : '') + '</span>' +
+              '<button type="button" class="link" data-acao="presc-remover" data-indice="' + i + '">Remover</button></li>';
+          }).join('') + '</ul>' : '') +
+          '<div class="adicionar em-linha tres"><label class="so-leitor" for="campo-presc-med">Medicamento</label>' +
+          '<input id="campo-presc-med" type="text" data-campo-med="novaPrescMed" value="' + esc(a.novaPrescMed) + '" placeholder="Medicamento e dose">' +
+          '<label class="so-leitor" for="campo-presc-pos">Posologia</label>' +
+          '<input id="campo-presc-pos" type="text" data-campo-med="novaPrescPos" value="' + esc(a.novaPrescPos) + '" placeholder="Posologia">' +
+          '<button type="button" class="botao botao-claro" data-acao="presc-adicionar">Adicionar</button></div>';
+      evolucao = '<h2>Evolução clínica</h2><div class="evolucao">' +
+        '<div class="abas" role="tablist">' +
+          '<button type="button" role="tab" aria-selected="' + (a.aba === 'nota') + '" class="' + (a.aba === 'nota' ? 'ativa' : '') + '" data-acao="aba-evolucao" data-valor="nota">Nota da consulta</button>' +
+          '<button type="button" role="tab" aria-selected="' + (a.aba === 'conduta') + '" class="' + (a.aba === 'conduta' ? 'ativa' : '') + '" data-acao="aba-evolucao" data-valor="conduta">Conduta' + (a.prescricoes.length ? ' (' + a.prescricoes.length + ')' : '') + '</button>' +
+        '</div>' +
+        '<div class="aba-corpo">' + campo + '</div>' +
+        '<div class="vitais">' +
+          '<label>Peso (kg)<input type="text" inputmode="decimal" data-campo-med="peso" value="' + esc(a.peso) + '" placeholder="—"></label>' +
+          '<label>PA (mmHg)<input type="text" data-campo-med="pa" value="' + esc(a.pa) + '" placeholder="—"></label>' +
+          '<label>FC (bpm)<input type="text" inputmode="numeric" data-campo-med="fc" value="' + esc(a.fc) + '" placeholder="—"></label>' +
+        '</div></div>' + erroHtml() +
+        '<div class="acoes acoes-direita"><button type="button" class="botao botao-principal" data-acao="finalizar-atendimento">Finalizar atendimento</button></div>';
+    }
+
+    // --- coluna lateral: linha do tempo, anexos, aviso do roteiro de evolução
+    var lateral;
+    if (autorizado) {
+      // A consulta atual entra na lista assim que é finalizada: o médico confere que ela foi para a timeline.
+      var recentes = D.timeline().filter(function (e) { return e.id !== enc.id || enc.status === 'realizada'; });
+      var anexos = D.estado().DocumentReference.filter(function (d) { return d.tipo === 'anexo'; });
+      lateral = '<h2>Linha do tempo da paciente</h2>' +
+        '<ol class="historico-recente">' + recentes.map(function (e) {
+          return '<li class="tl-' + e.tipo + '"><button type="button" data-acao="abrir-evento" data-id="' + esc(e.id) + '">' +
+            '<time>' + esc(dataCurta(e.data)) + '</time><span>' + esc(e.titulo) + '</span></button></li>';
+        }).join('') + '</ol>' +
+        '<h2>Anexos</h2>' + anexos.map(function (d) {
+          return '<div class="anexo"><span class="anexo-tipo">' + esc((d.titulo.split('.').pop() || 'DOC').slice(0, 4).toUpperCase()) + '</span>' +
+            '<span>' + esc(d.titulo) + '<small>' + esc(d.origem) + '</small></span></div>';
+        }).join('') +
+        (enc.status === 'realizada' ? '' :
+          '<button type="button" class="botao botao-claro botao-largo" data-acao="anexar-exemplo">Anexar exame de exemplo</button>');
+    } else {
+      lateral = '<h2>Linha do tempo da paciente</h2><p class="bloqueado">Disponível quando a paciente autorizar o acesso.</p>';
+    }
+    lateral += '<p class="roadmap"><strong>Resumo por IA — roteiro de evolução (RF5).</strong> A síntese automática do histórico entra em entrega futura, sempre como apoio e sob validação do médico (Res. CFM 2.454/2026).</p>';
+
+    return moldeMedico(cabecalho +
+      '<div class="atendimento"><div class="col-principal">' + blocoAnamnese + evolucao + '</div>' +
+      '<aside class="col-lateral">' + lateral + '</aside></div>', 'atendimento');
+  }
+
+  // ================================================================ JANELA DE DETALHE DO EVENTO
+  function janelaEvento() {
+    if (!visual.modal) return '';
+    var ev = null;
+    D.timeline().forEach(function (e) { if (e.id === visual.modal) ev = e; });
+    if (!ev) return '';
+    var reg = ev.registro, corpo = '';
+    if (ev.recurso === 'Encounter') {
+      var presc = D.estado().MedicationRequest.filter(function (m) { return m.consultaId === reg.id; });
+      if (reg.status === 'agendada') corpo = '<p>Consulta agendada para ' + esc(dataHora(reg.data)) + '.</p>';
+      else corpo = (reg.nota ? '<p class="sobretitulo">Registro</p><p class="texto-livre">' + esc(reg.nota) + '</p>' : '') +
+        (reg.conduta ? '<p class="sobretitulo">Conduta</p><p class="texto-livre">' + esc(reg.conduta) + '</p>' : '') +
+        (presc.length ? '<p class="sobretitulo">Prescrições</p><ul>' + presc.map(function (p) { return '<li>' + esc(p.medicamento) + (p.posologia ? ' · ' + esc(p.posologia) : '') + '</li>'; }).join('') + '</ul>' : '');
+    } else if (ev.recurso === 'DocumentReference') {
+      corpo = '<table class="tabela"><thead><tr><th scope="col">Exame</th><th scope="col">Resultado</th><th scope="col">Referência</th></tr></thead><tbody>' +
+        reg.resultados.map(function (x) { return '<tr><td>' + esc(x.item) + '</td><td>' + esc(x.valor) + '</td><td>' + esc(x.referencia) + '</td></tr>'; }).join('') +
+        '</tbody></table><p class="legenda">Valores fictícios, apenas para demonstração.</p>';
+    } else {
+      corpo = '<p><strong>' + esc(reg.medicamento) + '</strong> · ' + esc(reg.posologia) + '</p>';
+    }
+    return '<div class="fundo-janela" data-acao="fechar-janela"><div class="janela" role="dialog" aria-modal="true" aria-labelledby="janela-titulo">' +
+      '<p><span class="selo selo-' + ev.tipo + '">' + ROTULO_TIPO[ev.tipo] + '</span> <time class="legenda">' + esc(dataCurta(ev.data)) + '</time></p>' +
+      '<h2 id="janela-titulo">' + esc(ev.titulo) + '</h2><p class="legenda">' + esc(ev.detalhe) + '</p>' + corpo +
+      '<button type="button" class="botao botao-claro botao-largo" data-acao="fechar-janela" id="fechar-janela">Fechar</button></div></div>';
+  }
+
+  // ================================================================ DESENHO
+  function desenhar() {
+    var r = rota(), html;
+    if (r === '/') html = telaEntrada();
+    else if (r === '/paciente') html = telaPacienteInicio();
+    else if (r === '/paciente/anamnese') html = telaAnamnese();
+    else if (r === '/paciente/historico') html = telaHistorico();
+    else if (r === '/paciente/acessos') html = telaAcessos();
+    else if (r === '/medico') html = telaAgenda();
+    else if (r === '/medico/atendimento') html = telaAtendimento();
+    else if (r === '/medico/pacientes') html = telaPacientes();
+    else if (r === '/medico/anamneses') html = telaAnamneses();
+    else { ir('/'); return; }
+    document.body.className = r.indexOf('/medico') === 0 ? 'modo-medico' : (r.indexOf('/paciente') === 0 ? 'modo-paciente' : 'modo-neutro');
+    app.innerHTML = html + janelaEvento();
+    desenharFaixa();
+    if (visual.modal) { var f = document.getElementById('fechar-janela'); if (f) f.focus(); }
+  }
+
+  // O que acontece ao ENTRAR em uma tela (uma vez por navegação, não a cada redesenho).
+  function aoMudarDeTela() {
+    var r = rota();
+    visual.erro = ''; visual.modal = null;
+    // Quem entra direto como médico encontra a anamnese já enviada pela paciente fictícia
+    // (só se ninguém estiver respondendo uma anamnese neste aparelho: ver carregarAnamneseExemplo).
+    if (r.indexOf('/medico') === 0) D.carregarAnamneseExemplo();
+    if (r === '/medico/atendimento') {
+      var enc = D.consultaAtual(), med = D.profissional(enc.profissionalId), pac = D.paciente();
+      if (D.consentimentoAtivo(med.id)) {
+        D.auditar('medico', med.nome, 'Visualizou a anamnese e o histórico', pac.nome);
+      } else if (D.anamnese()) {
+        D.auditar('medico', med.nome, 'Tentou acessar o histórico sem autorização (acesso negado)', pac.nome);
+      }
+    }
+    desenhar();
+    window.scrollTo(0, 0);
+    app.focus({ preventScroll: true });
+  }
+
+  // ================================================================ AÇÕES
+  function validarPasso(r) {
+    if (r.passo === 1) {
+      if (!r.motivo.trim()) return 'Escreva o motivo principal da consulta.';
+      if (!r.duracao) return 'Marque há quanto tempo isso acontece.';
+    }
+    if (r.passo === 2 && !r.medicacoes.length && !r.semMedicacoes) {
+      return 'Adicione os remédios que usa ou marque “Não uso nenhum remédio”.';
+    }
+    if (r.passo === 3) {
+      if (!r.alergias.length && !r.semAlergias) return 'Marque suas alergias ou “Não tenho alergias conhecidas”.';
+      if (!r.condicoes.length && !r.semCondicoes) return 'Marque as condições ou “Nenhuma destas”.';
+    }
+    if (r.passo === 4 && !r.autoriza) return 'Para enviar, marque a autorização de acesso.';
+    return '';
+  }
+
+  function adicionarMedicacaoDigitada(r) {
+    if (!r.novaMedNome.trim()) return false;
+    r.medicacoes.push({ nome: r.novaMedNome.trim(), posologia: r.novaMedPos.trim() });
+    r.novaMedNome = ''; r.novaMedPos = '';
+    return true;
+  }
+
+  var acoes = {
+    'comecar-anamnese': function () {
+      rascunhoAnamnese();
+      D.salvar(); ir('/paciente/anamnese'); return false;
+    },
+    'ver-anamnese': function () { ir('/paciente/anamnese'); return false; },
+
+    'anam-duracao': function (el) { var r = rascunhoAnamnese(); r.duracao = r.duracao === el.dataset.valor ? '' : el.dataset.valor; },
+    'anam-sintoma': function (el) { alternar(rascunhoAnamnese().sintomas, el.dataset.valor); },
+    'anam-alergia': function (el) { alternar(rascunhoAnamnese().alergias, el.dataset.valor); },
+    'anam-condicao': function (el) { alternar(rascunhoAnamnese().condicoes, el.dataset.valor); },
+    'anam-med-historico': function (el) {
+      var r = rascunhoAnamnese();
+      D.estado().MedicationRequest.forEach(function (m) {
+        if (m.id === el.dataset.id) r.medicacoes.push({ nome: m.medicamento, posologia: m.posologia });
+      });
+    },
+    'anam-med-adicionar': function () {
+      if (!adicionarMedicacaoDigitada(rascunhoAnamnese())) visual.erro = 'Escreva o nome do remédio antes de adicionar.';
+    },
+    'anam-med-remover': function (el) { rascunhoAnamnese().medicacoes.splice(Number(el.dataset.indice), 1); },
+    'anam-sem-med': function (el) { var r = rascunhoAnamnese(); r.semMedicacoes = el.checked; if (el.checked) r.medicacoes = []; },
+    'anam-alergia-adicionar': function () {
+      var r = rascunhoAnamnese(), nova = r.novaAlergia.trim();
+      if (!nova) { visual.erro = 'Escreva a alergia antes de adicionar.'; return; }
+      if (r.alergias.indexOf(nova) === -1) r.alergias.push(nova);
+      r.novaAlergia = '';
+    },
+    'anam-sem-alergia': function (el) { var r = rascunhoAnamnese(); r.semAlergias = el.checked; if (el.checked) r.alergias = []; },
+    'anam-sem-condicao': function (el) { var r = rascunhoAnamnese(); r.semCondicoes = el.checked; if (el.checked) r.condicoes = []; },
+    'anam-autoriza': function (el) { rascunhoAnamnese().autoriza = el.checked; },
+    'anam-ir': function (el) { rascunhoAnamnese().passo = Number(el.dataset.passo); },
+    'anam-voltar': function () {
+      var r = rascunhoAnamnese();
+      if (r.passo === 1) { D.salvar(); ir('/paciente'); return false; }
+      r.passo -= 1;
+    },
+    'anam-avancar': function () {
+      var r = rascunhoAnamnese();
+      if (r.passo === 2) adicionarMedicacaoDigitada(r); // aproveita o que ficou digitado sem "Adicionar"
+      if (r.passo === 3 && r.novaAlergia.trim() && !r.semAlergias) { r.alergias.push(r.novaAlergia.trim()); r.novaAlergia = ''; }
+      var problema = validarPasso(r);
+      if (problema) { visual.erro = problema; return; }
+      if (r.passo < 4) { r.passo += 1; return; }
+      D.enviarAnamnese({ motivo: r.motivo.trim(), duracao: r.duracao, sintomas: r.sintomas.slice(),
+        medicacoes: r.medicacoes.slice(), alergias: r.alergias.slice(), condicoes: r.condicoes.slice() });
+      D.concederAcesso('med-marcos');
+    },
+
+    'filtro-tipo': function (el) { visual.filtroTipo = el.dataset.valor; },
+    'filtro-especialidade': function (el) { visual.filtroEspecialidade = el.value; },
+    'abrir-evento': function (el) {
+      visual.modal = el.dataset.id;
+      if (rota().indexOf('/medico') === 0) {
+        var ev = null; D.timeline().forEach(function (e) { if (e.id === el.dataset.id) ev = e; });
+        if (ev) D.auditar('medico', D.profissional('med-marcos').nome, 'Abriu o registro “' + ev.titulo + '”', D.paciente().nome);
+      }
+    },
+    'fechar-janela': function (el, evento) {
+      if (el.classList.contains('fundo-janela') && evento.target !== el) return false; // clique dentro da janela
+      visual.modal = null;
+    },
+    'revogar-acesso': function () { D.revogarAcesso('med-marcos'); },
+    'conceder-acesso': function () { D.concederAcesso('med-marcos'); },
+
+    'aba-evolucao': function (el) { rascunhoAtendimento().aba = el.dataset.valor; },
+    'presc-adicionar': function () {
+      var a = rascunhoAtendimento();
+      if (!a.novaPrescMed.trim()) { visual.erro = 'Escreva o medicamento antes de adicionar.'; return; }
+      a.prescricoes.push({ medicamento: a.novaPrescMed.trim(), posologia: a.novaPrescPos.trim() });
+      a.novaPrescMed = ''; a.novaPrescPos = '';
+    },
+    'presc-remover': function (el) { rascunhoAtendimento().prescricoes.splice(Number(el.dataset.indice), 1); },
+    'finalizar-atendimento': function () {
+      var a = rascunhoAtendimento();
+      if (!D.consentimentoAtivo('med-marcos')) { visual.erro = 'Sem autorização da paciente não é possível registrar o atendimento.'; return; }
+      if (!a.nota.trim()) { a.aba = 'nota'; visual.erro = 'Escreva a nota da consulta antes de finalizar.'; return; }
+      if (a.novaPrescMed.trim()) { a.prescricoes.push({ medicamento: a.novaPrescMed.trim(), posologia: a.novaPrescPos.trim() }); }
+      var ok = D.finalizarAtendimento({ nota: a.nota.trim(), conduta: a.conduta.trim(), peso: a.peso.trim(), pa: a.pa.trim(),
+        fc: a.fc.trim(), prescricoes: a.prescricoes.slice() });
+      if (!ok) visual.erro = 'Sem autorização da paciente não é possível registrar o atendimento.';
+    },
+    'anexar-exemplo': function () { D.anexarDocumento('Exame_exemplo_ficticio.pdf'); }
+  };
+
+  function executar(el, evento) {
+    var fn = acoes[el.dataset.acao];
+    if (!fn) return;
+    visual.erro = '';
+    var redesenhar = fn(el, evento);
+    D.salvar();
+    if (redesenhar !== false) desenhar();
+  }
+
+  // Cliques em botões e links com data-acao.
+  app.addEventListener('click', function (evento) {
+    var el = evento.target.closest('[data-acao]');
+    if (!el || !app.contains(el)) return;
+    if (el.matches('input, select')) return; // tratados no evento "change"
+    executar(el, evento);
+  });
+  // Caixas de marcar e seletor de especialidade.
+  app.addEventListener('change', function (evento) {
+    var el = evento.target;
+    if (el.dataset && el.dataset.acao) executar(el, evento);
+  });
+  // Texto digitado vai direto para o rascunho, sem redesenhar a tela (para não perder o cursor).
+  app.addEventListener('input', function (evento) {
+    var el = evento.target;
+    if (el.dataset.campo) { rascunhoAnamnese()[el.dataset.campo] = el.value; D.salvar(); }
+    if (el.dataset.campoMed) { rascunhoAtendimento()[el.dataset.campoMed] = el.value; D.salvar(); }
+  });
+  document.addEventListener('keydown', function (evento) {
+    if (evento.key === 'Escape' && visual.modal) { visual.modal = null; desenhar(); }
+  });
+
+  // Botão "Reiniciar" da faixa fixa: restaura o caso fictício inicial entre uma sessão e outra.
+  faixa.addEventListener('click', function (evento) {
+    var el = evento.target.closest('[data-acao-faixa="reiniciar"]');
+    if (!el) return;
+    if (!window.confirm('Apagar tudo o que foi preenchido e voltar ao início da demonstração?')) return;
+    D.reiniciar();
+    visual.filtroTipo = 'tudo'; visual.filtroEspecialidade = 'todas';
+    if (rota() === '/') aoMudarDeTela(); else ir('/');
+  });
+
+  window.addEventListener('hashchange', aoMudarDeTela);
+  aoMudarDeTela();
+})();
+
+</script>
+</body>
+</html>
